@@ -454,36 +454,37 @@ def generate_current_qra(
     current_rows: list[dict[str, Any]],
     frozen_forecasts: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
-    legacy_rows = [
-        row
-        for row in current_rows
-        if date.fromisoformat(row["reference_date"]) < POOLED_QRA_START
-    ]
+    frozen_through = POOLED_QRA_START - timedelta(days=1)
+    if frozen_forecasts is None:
+        legacy_rows = [
+            row
+            for row in current_rows
+            if date.fromisoformat(row["reference_date"]) < POOLED_QRA_START
+        ]
+        published, coefficients, skipped = _generate_legacy_current_qra(
+            matched_rows, legacy_rows
+        )
+    else:
+        last_published = max(
+            (date.fromisoformat(row["reference_date"]) for row in frozen_forecasts),
+            default=frozen_through,
+        )
+        frozen_through = max(frozen_through, last_published)
+        published, coefficients, skipped = list(frozen_forecasts), [], []
+
     pooled_rows = [
         row
         for row in current_rows
-        if date.fromisoformat(row["reference_date"]) >= POOLED_QRA_START
+        if date.fromisoformat(row["reference_date"]) > frozen_through
     ]
-    if frozen_forecasts is None:
-        legacy = _generate_legacy_current_qra(matched_rows, legacy_rows)
-    else:
-        invalid_dates = sorted(
-            {
-                row["reference_date"]
-                for row in frozen_forecasts
-                if date.fromisoformat(row["reference_date"]) >= POOLED_QRA_START
-            }
-        )
-        if invalid_dates:
-            raise ValueError(
-                "Frozen current QRA contains dates at or after the cutover: "
-                + ", ".join(invalid_dates)
-            )
-        legacy = (list(frozen_forecasts), [], [])
-    pooled = _generate_pooled_current_qra(matched_rows, pooled_rows)
-    forecasts = [*legacy[0], *pooled[0]]
-    coefficients = [*legacy[1], *pooled[1]]
-    return forecasts, coefficients, [*legacy[2], *pooled[2]]
+    pooled, pooled_coefficients, pooled_skipped = _generate_pooled_current_qra(
+        matched_rows, pooled_rows
+    )
+    return (
+        published + pooled,
+        coefficients + pooled_coefficients,
+        skipped + pooled_skipped,
+    )
 
 
 def main() -> None:
@@ -498,8 +499,9 @@ def main() -> None:
     parser.add_argument(
         "--frozen-before-cutover",
         type=Path,
+        help="Snapshot of published forecasts to preserve through its latest date.",
         default=Path(
-            "evaluation-output/2026-2027/current-qra-through-2026-11-15.csv"
+            "evaluation-output/2026-2027/current-qra-through-2026-12-06.csv"
         ),
     )
     args = parser.parse_args()

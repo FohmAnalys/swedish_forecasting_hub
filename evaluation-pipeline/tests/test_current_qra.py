@@ -129,6 +129,25 @@ class CurrentQraTests(unittest.TestCase):
                 1,
             )
 
+        later = [
+            dict(
+                row,
+                reference_date="2026-12-13",
+                target_end_date=(
+                    date(2026, 12, 13) + timedelta(weeks=row["horizon"])
+                ).isoformat(),
+            )
+            for row in current
+        ]
+        published = [dict(row, value="123") for row in forecasts]
+        updated, updated_coefficients, skipped = generate_current_qra(
+            matched, current + later, frozen_forecasts=published
+        )
+        expected, expected_coefficients, _ = generate_current_qra(matched, later)
+        self.assertEqual(updated, published + expected)
+        self.assertEqual(updated_coefficients, expected_coefficients)
+        self.assertFalse(skipped)
+
 
 if __name__ == "__main__":
     unittest.main()

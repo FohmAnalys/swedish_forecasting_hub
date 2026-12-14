@@ -73,9 +73,11 @@ at least eight such outcomes. The regularization strength is selected
 separately for each quantile using temporally ordered expanding-origin pinball
 loss.
 
-For the live 2026/2027 season, QRA forecasts through 15 November 2026 are kept
-as a frozen snapshot. The pooled specification starts with the forecast origin
-22 November 2026, so previously published forecasts are not revised.
+For the live 2026/2027 season, the pooled specification starts on 22 November
+2026. A [frozen snapshot](../evaluation-output/2026-2027/current-qra-through-2026-12-06.csv)
+preserves the published forecasts through 6 December 2026, including the first
+three pooled rounds. Forecasts from 13 December are fitted using the
+retrospective `gerlee-history` forecasts with the level offset.
 
 The seven quantiles 0.025, 0.1, 0.25, 0.5, 0.75, 0.9 and 0.975 define the
 central 50%, 80% and 95% prediction intervals. Negative predictions are
