@@ -5,7 +5,7 @@ model_name: SEIR model with holyday season
 model_abbr: seirfohm
 model_version: 1.0.0
 model_contributors:
-  - name: Gerard Ferré
+  - name: Gerard Farré
     affiliation: Analysis Unit, Public Health Agency of Sweden
   - name: Federico Benzi
     affiliation: Analysis Unit, Public Health Agency of Sweden
