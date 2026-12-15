@@ -1,0 +1,23 @@
+model_id: fohm-seirfohm
+team_name: Analysis Unit, Public Health Agency of Sweden
+team_abbr: fohm
+model_name: SEIR model with holyday season
+model_abbr: seirfohm
+model_version: 1.0.0
+model_contributors:
+  - name: Gerard Ferré
+    affiliation: Analysis Unit, Public Health Agency of Sweden
+  - name: Federico Benzi
+    affiliation: Analysis Unit, Public Health Agency of Sweden
+methods: >-
+  blabla
+method_category: Deterministic
+data_sources:
+  - Swedish Influenza Forecast Hub target data
+software:
+  - R 4.6.1
+  - deSolve
+code_repository: null
+code_license: null
+license: CC-BY-4.0
+designated_model: true
